@@ -1,17 +1,18 @@
 //! File handling
 
 use core::cell::RefCell;
+use core::ops::Deref;
 
 use alloc::borrow::ToOwned;
 use alloc::collections::btree_set::BTreeSet;
 use alloc::format;
 use alloc::rc::Rc;
-use alloc::{vec::Vec, vec};
 use alloc::string::ToString;
+use alloc::{vec::Vec, vec};
 
 use log::{debug, info, error};
 
-use uefi::{prelude::*, Char16};
+use uefi::{CStr16, Char16, prelude::*};
 use uefi::boot::{find_handles, open_protocol_exclusive};
 use uefi::fs::{Path, PathBuf};
 use uefi::data_types::CString16;
@@ -60,11 +61,12 @@ impl<'a> File<'a> {
         // cwd may start with "fsX:"
         let file_path = Path::new(&file_name);
         let file_path_components = file_path.components();
-        let root = file_path
-            .components()
-            .next()
-            .expect("file name is empty")
-            .to_string();
+        let root = char_slice_to_string(
+            file_path
+                .components()
+                .next()
+                .expect("file name is empty")
+        ).to_string();
         let file_name = if file_name.iter().next() != Some(
             &Char16::try_from('\\').unwrap()
         ) && !root.starts_with("fs") && !root.ends_with(':') {
@@ -72,7 +74,7 @@ impl<'a> File<'a> {
             // relative to the root
             file_path.push(cwd);
             for c in file_path_components {
-                file_path.push(c.as_ref());
+                file_path.push(char_slice_to_string(c).deref());
             }
             file_path.to_cstr16().to_owned()
         } else { file_name };
@@ -81,7 +83,7 @@ impl<'a> File<'a> {
         let mut file_path_components = file_path.components();
         let (
             fs_handle, file_name,
-        ) = if let Some(root) = file_path_components.next() && root.to_string().ends_with(':') {
+        ) = if let Some(root) = file_path_components.next().map(char_slice_to_string) && root.to_string().ends_with(':') {
             if let Some(idx) = root
                 .to_string()
                 .to_lowercase()
@@ -100,7 +102,9 @@ impl<'a> File<'a> {
                 // relative to the root
                 file_path.push(Path::new(&CString16::try_from("").unwrap()));
                 for c in file_path_components {
-                    file_path.push(c.as_ref());
+                    file_path.push(CStr16::from_char16_with_nul(c).expect(
+                        "path component is not null-terminated"
+                    ));
                 }
                 Ok((fs, file_path.to_cstr16().to_owned()))
             } else {
@@ -190,4 +194,14 @@ impl TryFrom<File<'_>> for Vec<u8> {
             Err(Status::END_OF_FILE)
         }
     }
+}
+
+fn char_slice_to_string(input: &[Char16]) -> CString16 {
+    let mut chars: Vec<Char16> = input.to_vec();
+    if !chars.ends_with(&[Char16::default()]) {
+        chars.push(Char16::default());
+    }
+    CStr16::from_char16_with_nul(&chars)
+        .unwrap()
+        .to_owned()
 }
