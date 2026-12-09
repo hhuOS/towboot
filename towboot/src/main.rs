@@ -68,7 +68,7 @@ fn main() -> Status {
                 .file_path()
                 .map(|dp|
                     PathBuf::from(dp
-                        .to_string(DisplayOnly(false), AllowShortcuts(true))
+                        .to_string16(DisplayOnly(false), AllowShortcuts(true))
                         .expect("failed to format path of the towboot binary")
                     )
                         .parent()
