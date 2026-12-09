@@ -34,9 +34,9 @@ impl Header {
     }
 
     #[must_use]
-    pub fn header_start(&self) -> u32 {
+    pub fn header_start(&self) -> usize {
         match self {
-            Self::Multiboot(h) => h.header_start,
+            Self::Multiboot(h) => h.header_start.try_into().unwrap(),
             Self::Multiboot2(h) => *h.borrow_header_start(),
         }
     }
@@ -135,7 +135,7 @@ impl Header {
 #[derive(Debug)]
 pub struct Multiboot2HeaderWrap {
     header_pin: Pin<Box<[u8]>>,
-    header_start: u32,
+    header_start: usize,
     #[borrows(header_pin)]
     #[covariant]
     header: Multiboot2Header<'this>,
@@ -144,9 +144,10 @@ pub struct Multiboot2HeaderWrap {
 impl Multiboot2HeaderWrap {
     fn from_slice(buffer: &[u8]) -> Option<Self> {
         // first, find the header
-        let (header_buf, header_start) = Multiboot2Header::find_header(buffer).ok()??;
+        let (header, header_start) = Multiboot2Header::find_header(buffer).ok()?;
+        let header_end = header_start + usize::try_from(header.length()).unwrap();
         // then, copy it
-        let header_pin = Box::into_pin(header_buf.to_vec().into_boxed_slice());
+        let header_pin = Box::into_pin(buffer[header_start..header_end].to_vec().into_boxed_slice());
         Some(Multiboot2HeaderWrapBuilder {
             header_pin,
             header_start,
@@ -169,12 +170,12 @@ pub enum Addresses {
 
 impl Addresses {
     #[must_use]
-    pub fn compute_load_offset(&self, header_start: u32) -> u32 {
+    pub fn compute_load_offset(&self, header_start: usize) -> usize {
         match self {
-            Self::Multiboot(a) => a.compute_load_offset(header_start),
-            Self::Multiboot2(a) => header_start - (
+            Self::Multiboot(a) => a.compute_load_offset(header_start.try_into().unwrap()).try_into().unwrap(),
+            Self::Multiboot2(a) => header_start - usize::try_from(
                 a.header_addr() - a.load_addr()
-            ),
+                ).unwrap(),
         }
     }
 

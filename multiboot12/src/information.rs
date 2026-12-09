@@ -346,27 +346,24 @@ impl<A: Allocator + Clone + 'static> InfoBuilder<A> {
     }
 
     pub fn set_rsdp_v1(
-        &mut self, checksum: u8, oem_id: [u8; 6],
-        revision: u8, rsdt_address: u32,
+        &mut self, oem_id: [u8; 6], revision: u8, rsdt_address: u32,
     ) {
         match self {
             Self::Multiboot(_) => (), // not supported on Multiboot1
             Self::Multiboot2(c) => c.update(|b| b.rsdpv1(RsdpV1Tag::new(
-                checksum, oem_id, revision, rsdt_address,
+                oem_id, revision, rsdt_address,
             ))),
         }
     }
 
     pub fn set_rsdp_v2(
-        &mut self, checksum: u8, oem_id: [u8; 6],
-        revision: u8, rsdt_address: u32, length: u32, xsdt_address: u64,
-        ext_checksum: u8,
+        &mut self, oem_id: [u8; 6], revision: u8, rsdt_address: u32,
+        length: u32, xsdt_address: u64,
     ) {
         match self {
             Self::Multiboot(_) => (), // not supported on Multiboot1
             Self::Multiboot2(c) => c.update(|b| b.rsdpv2(RsdpV2Tag::new(
-                checksum, oem_id, revision, rsdt_address, length,
-                xsdt_address, ext_checksum,
+                oem_id, revision, rsdt_address, length, xsdt_address,
             ))),
         }
     }
