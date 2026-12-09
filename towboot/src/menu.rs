@@ -1,5 +1,6 @@
 //! Select an entry to boot by displaying a menu.
 use core::fmt::Write;
+use core::time::Duration;
 use alloc::collections::btree_map::BTreeMap;
 use alloc::string::String;
 
@@ -97,7 +98,7 @@ fn display_menu<'a>(
 
 /// Create a [`TimerTrigger::Relative`] that elapses in `seconds` seconds.
 fn seconds_to_relative(seconds: u8) -> TimerTrigger {
-    TimerTrigger::Relative(u64::from(seconds) * 10_000_000)
+    TimerTrigger::Relative(Duration::new(seconds.into(), 0))
 }
 
 /// Try to select an entry.
