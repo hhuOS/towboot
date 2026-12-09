@@ -3,12 +3,15 @@ on:
         tags: 'v*'
 jobs:
     test:
-        # Make sure that everything works on the newest Ubuntu.
-        runs-on: ubuntu-26.04
+        # Make sure that everything works on Ubuntu.
+        # TODO: the aarch64 tests fail on Ubuntu 26.04 (or new OVMF in general)
+        runs-on: ubuntu-24.04
         steps:
             - uses: actions/checkout@v6
             - name: Install qemu
-              run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-x86
+              run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-system-arm ovmf qemu-efi-aarch64
+            - name: Install aarch64 compiler
+              run: sudo apt-get install -y --no-install-recommends gcc-aarch64-linux-gnu
             - name: Enable KVM group perms
               run: |
                 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

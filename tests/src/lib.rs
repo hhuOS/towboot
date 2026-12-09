@@ -10,12 +10,6 @@ use std::time::Duration;
 use tempfile::NamedTempFile;
 use towbootctl::{Architecture, WantedFirmware, boot_image, create_image};
 
-#[derive(PartialEq, Clone, Copy)]
-enum Arch {
-    I686,
-    X86_64,
-}
-
 #[cfg(test)]
 #[ctor::ctor]
 fn init() {
@@ -27,7 +21,7 @@ fn init() {
 
 /// Builds the given folder as an image and boots it.
 fn build_and_boot(
-    folder: &Path, machine_arch: Arch, firmware_arch: Arch,
+    folder: &Path, machine_arch: Architecture, firmware_arch: Architecture,
 ) -> Result<String, Box<dyn Error>> {
     // make sure that the kernel is built
     Command::new("make")
@@ -46,13 +40,9 @@ fn build_and_boot(
     // boot it
     assert!(firmware_arch == machine_arch); // TODO
     let (mut qemu_command, _temp_files) = boot_image(
-        WantedFirmware::NightlyOvmf,
+        WantedFirmware::SystemOvmf,
         &image_path,
-        if matches!(machine_arch, Arch::X86_64) {
-            Architecture::X86_64
-        } else {
-            Architecture::I686
-        },
+        machine_arch,
         false,
         true, // the firmware seems to boot only on KVM
         false,
@@ -71,7 +61,7 @@ fn build_and_boot(
 
 #[test]
 fn multiboot1() {
-    for arch in [Arch::I686, Arch::X86_64] {
+    for arch in [Architecture::I686, Architecture::X86_64] {
         let stdout = build_and_boot(
             &PathBuf::from("multiboot1"),
             arch, arch,
@@ -91,7 +81,7 @@ fn multiboot1() {
 
 #[test]
 fn multiboot2() {
-    for arch in [Arch::I686, Arch::X86_64] {
+    for arch in [Architecture::I686, Architecture::X86_64] {
         let stdout = build_and_boot(
             &PathBuf::from("multiboot2"),
             arch, arch,
@@ -114,7 +104,7 @@ fn multiboot2_x64() {
     // it should boot on x86_64
     let stdout = build_and_boot(
         &PathBuf::from("multiboot2_x64"),
-        Arch::X86_64, Arch::X86_64,
+        Architecture::X86_64, Architecture::X86_64,
     ).expect("failed to run");
     println!("{}", stdout);
     assert!(stdout.contains("Command line = test of a cmdline"));
@@ -129,9 +119,27 @@ fn multiboot2_x64() {
     // it should not boot on i686
     let stdout = build_and_boot(
         &PathBuf::from("multiboot2_x64"),
-        Arch::I686, Arch::I686,
+        Architecture::I686, Architecture::I686,
     ).expect("failed to run");
     println!("{}", stdout);
     assert!(stdout.contains("The kernel supports 64-bit UEFI systems, but we're running on 32-bit"));
     assert!(!stdout.contains("Halted."));
+}
+
+#[test]
+fn multiboot2_aarch64() {
+    // it should boot on aarch64
+    let stdout = build_and_boot(
+        &PathBuf::from("multiboot2_aa64"),
+        Architecture::Aarch64, Architecture::Aarch64,
+    ).expect("failed to run");
+    println!("{}", stdout);
+    assert!(stdout.contains("Command line = test of a cmdline"));
+    assert!(stdout.contains("Boot loader name = towboot"));
+    assert!(!stdout.contains("Module at"));
+    assert!(stdout.contains("mem_lower = 640KB"));
+    assert!(stdout.contains(", type = 0x1")); // available memory
+    assert!(stdout.contains(", type = 0x2")); // reserved memory
+    assert!(stdout.contains(", type = 0x3")); // ACPI memory
+    assert!(stdout.ends_with("Halted."));
 }

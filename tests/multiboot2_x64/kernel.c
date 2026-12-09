@@ -13,6 +13,8 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ * 
+ * * Parts of this file have been modified for x86_64 and to act as a test for towboot.
  */
 
 #include "multiboot2.h"
