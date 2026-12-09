@@ -11,7 +11,7 @@ use tempfile::NamedTempFile;
 use towbootctl::{Architecture, WantedFirmware, boot_image, create_image};
 
 #[cfg(test)]
-#[ctor::ctor]
+#[ctor::ctor(unsafe)]
 fn init() {
     if std::env::var("RUST_LOG").is_err() {
         unsafe { std::env::set_var("RUST_LOG", "warn"); }
