@@ -14,7 +14,7 @@ repository = "https://github.com/YtvwlD/multiboot12"
 
 [dependencies]
 multiboot = "0.8"
-multiboot2 = "0.25"
-multiboot2-header = "0.8"
+multiboot2 = "0.26"
+multiboot2-header = "0.9"
 ouroboros = "0.18"
 update_cell = "0.1"

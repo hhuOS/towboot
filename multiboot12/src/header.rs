@@ -14,7 +14,7 @@ use multiboot2_header::{
     ConsoleHeaderTag,
     FramebufferHeaderTag,
     Multiboot2BasicHeader,
-    Multiboot2Header,
+    Header as Multiboot2Header,
 };
 
 use super::information::{InfoBuilder, Symbols};

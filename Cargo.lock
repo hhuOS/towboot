@@ -1191,7 +1191,7 @@ name = "multiboot12"
 version = "0.1.0"
 dependencies = [
  "multiboot",
- "multiboot2",
+ "multiboot2 0.26.1",
  "multiboot2-header",
  "ouroboros",
  "update_cell",
@@ -1206,7 +1206,22 @@ dependencies = [
  "bitflags 2.13.2",
  "elf",
  "log",
- "multiboot2-common",
+ "multiboot2-common 0.4.1",
+ "ptr_meta",
+ "thiserror 2.0.18",
+ "uefi-raw 0.15.1",
+]
+
+[[package]]
+name = "multiboot2"
+version = "0.26.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "eb3eaa4cbc37beb91ac69a14e00339f9d44e1a2d35b4e953ebc8ef2bbaadafbe"
+dependencies = [
+ "bitflags 2.13.2",
+ "elf",
+ "log",
+ "multiboot2-common 0.5.0",
  "ptr_meta",
  "thiserror 2.0.18",
  "uefi-raw 0.15.1",
@@ -1223,13 +1238,23 @@ dependencies = [
 ]
 
 [[package]]
-name = "multiboot2-header"
-version = "0.8.0"
+name = "multiboot2-common"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "58834ea212ae2ef3853714e8dba50c516dcf92e257cc8067dbb59a08422cd513"
+checksum = "b0afbba14dd18000daaab68fd5be3ccce6d58d1df2f6f2afd4c5e16ababf0dfb"
 dependencies = [
- "multiboot2",
- "multiboot2-common",
+ "ptr_meta",
+ "thiserror 2.0.18",
+]
+
+[[package]]
+name = "multiboot2-header"
+version = "0.9.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "134dbf01a1fdb418475e520edd039e7c348d8f57dc7dc7faf8a534fdfaf3328b"
+dependencies = [
+ "multiboot2 0.25.1",
+ "multiboot2-common 0.4.1",
  "ptr_meta",
  "thiserror 2.0.18",
 ]
