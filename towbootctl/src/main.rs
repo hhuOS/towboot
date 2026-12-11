@@ -9,7 +9,10 @@ use std::path::{Path, PathBuf};
 use argh::{FromArgs, from_env};
 use log::info;
 
-use towbootctl::{BootImageCommand, ImageCommand, config, runtime_args_to_load_options};
+use towbootctl::{
+    AA64_BOOT_FILE, IA32_BOOT_FILE, X64_BOOT_FILE, BootImageCommand,
+    ImageCommand, config, runtime_args_to_load_options,
+};
 
 #[allow(dead_code)]
 mod built_info {
@@ -106,13 +109,13 @@ impl InstallCommand {
         }
         // add towboot itself
         // TODO: rename this maybe for non-removable installs?
-        let ia32_path = Path::join(&install_path, "BOOTIA32.efi");
+        let ia32_path = Path::join(&install_path, IA32_BOOT_FILE);
         info!("writing {}", ia32_path.display());
         fs::write(ia32_path, towboot_ia32::TOWBOOT)?;
-        let x64_path = Path::join(&install_path, "BOOTX64.efi");
+        let x64_path = Path::join(&install_path, X64_BOOT_FILE);
         info!("writing {}", x64_path.display());
         fs::write(x64_path, towboot_x64::TOWBOOT)?;
-        let aa64_path = Path::join(&install_path, "BOOTAA64.efi");
+        let aa64_path = Path::join(&install_path, AA64_BOOT_FILE);
         info!("writing {}", aa64_path.display());
         fs::write(aa64_path, towboot_aa64::TOWBOOT)?;
         if self.register {

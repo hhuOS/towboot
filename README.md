@@ -12,8 +12,8 @@ place towboot and its configuration:
 
 This is the easiest one: It works for all architectures and requires no
 configuration of the system.
-Simply place the 32-bit build at `\EFI\boot\bootia32.efi`, the 64-bit build at
-`\EFI\boot\bootx64.efi` and a configuration file at `\EFI\boot\towboot.toml` on the ESP.
+Simply place the appropriate files (`bootia32.efi`, `bootx64.efi`, `bootaa64.efi`
+and `towboot.toml`) in `\EFI\boot` on the ESP.
 
 You can also use the provided `towbootctl` binary to do this.
 
@@ -22,8 +22,8 @@ towbootctl install <path_to_the_esp> --removable -- -config towboot.toml
 ```
 
 This will parse the configuration file and copy the configuration itself,
-the referenced kernels and modules and towboot binaries for 32-bit and 64-bit
-to the target directory.
+the referenced kernels and modules and towboot binaries for ia32, x86\_64
+and aarch64 to the target directory.
 
 ### installed system
 
@@ -97,12 +97,13 @@ If you want to compile towboot yourself, here are the instructions:
 
 You'll need a nightly Rust compiler.
 The version doesn't really matter,
-though `1.95.0-nightly (842bd5be2 2026-01-29)` definitely works.
+though `1.102.0-nightly (3839a756d 2026-12-08)` definitely works.
 If you don't know how to install one,
 please take a look at [rustup.rs](https://rustup.rs/).
 
 To boot the disk image in a virtual machine, QEMU is recommended.
-You'll need OVMF for that, too, but the build script downloads it by itself.
+You'll need OVMF for that, too, but the build script downloads it by itself,
+if it's missing.
 
 ### building
 
@@ -119,7 +120,7 @@ Running `cargo xtask image` will do that and also create a disk image,
 so just may just want to run this. To boot the resulting image with QEMU,
 you can use `cargo xtask boot-image`.
 
-You can configure whether to boot a `i686` or `x86_64` machine, whether to
+You can configure whether to boot a `i686`, `x86_64` or `aarch64` machine, whether to
 enable KVM or wait for a GDB to attach by specifying command line options.
 
 You can also run towbootctl directly from the source directory (building it will
