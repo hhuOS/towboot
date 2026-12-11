@@ -1858,7 +1858,7 @@ dependencies = [
 
 [[package]]
 name = "tests"
-version = "0.11.1"
+version = "0.12.0"
 dependencies = [
  "anyhow",
  "ctor",
@@ -1982,7 +1982,7 @@ checksum = "009dbb7700f11c55ef83aebbe4c0e9cf1f1ac0844bd8d6f00dc38f302026e13a"
 
 [[package]]
 name = "towboot"
-version = "0.11.1"
+version = "0.12.0"
 dependencies = [
  "acpi",
  "built",
@@ -1999,14 +1999,14 @@ dependencies = [
 
 [[package]]
 name = "towboot_aa64"
-version = "0.11.1"
+version = "0.12.0"
 dependencies = [
  "towboot",
 ]
 
 [[package]]
 name = "towboot_config"
-version = "0.11.1"
+version = "0.12.0"
 dependencies = [
  "displaydoc",
  "log",
@@ -2018,21 +2018,21 @@ dependencies = [
 
 [[package]]
 name = "towboot_ia32"
-version = "0.11.1"
+version = "0.12.0"
 dependencies = [
  "towboot",
 ]
 
 [[package]]
 name = "towboot_x64"
-version = "0.11.1"
+version = "0.12.0"
 dependencies = [
  "towboot",
 ]
 
 [[package]]
 name = "towbootctl"
-version = "0.11.1"
+version = "0.12.0"
 dependencies = [
  "anyhow",
  "argh",
@@ -2493,7 +2493,7 @@ dependencies = [
 
 [[package]]
 name = "xtask"
-version = "0.11.1"
+version = "0.12.0"
 dependencies = [
  "anyhow",
  "argh",
